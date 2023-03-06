@@ -1,35 +1,77 @@
-## SmartStr intro
+## Smart string intro
 
 Smart string is a private `str` subclass documented in
 [return types](https://lxml.de/xpathxslt.html#xpath-return-values)
-of XPath evaluation result. The class is named
+of XPath evaluation result. Directly quoting from lxml documentation:
+
+> XPath string results are 'smart' in that they provide a
+> `getparent()` method that knows their origin:
+>   - for attribute values, `result.getparent()` returns the Element
+>     that carries them. An example is `//foo/@attribute`,
+>     where the parent would be a foo Element.
+>   - for the `text()` function (as in `//text()`), it returns the
+>     Element that contains the text or tail that was returned.
+
+The actual class is named
 [`_ElementUnicodeResult`](https://github.com/lxml/lxml/blob/3d4e60f2835e4d85fd357c182656d3eca534f2ff/src/lxml/extensions.pxi#L723-L731)
-in source code. Although for Python 2.x and PyPy this `str` subclass
-represents some other concrete classes (`_ElementStringResult` and
-`_PyElementUnicodeResult` respectively), we can forget them as far as
+ in source code. Although for Python 2.x and PyPy this `str` subclass
+represents some other concrete classes, we can forget them as far as
 type checking is concerned.
 
 ## How to use
 
-There are 2 occasions where this `SmartStr` is primarily useful. See
+There are 2 occasions where this class is primarily useful. See
 further down for examples of both types of usage.
 
 1. `XPath` selection result
 2. `HtmlElement.text_content()` result (which uses `XPath` internally)
 
+However this class is almost never used directly in type annotation,
+since XPath result is too versatile to be annotated (`str`, `float`,
+`bool`, list of them, as well as list of `_Element` and namespace tuples).
+
+Users are therefore expected to narrow down XPath selection
+result themselves. First example code below shows how to handle
+smart strings in selection result.
+
+
+## Class rename
+
+Historically the class is named `SmartStr` in annotation package,
+which is more user friendly but becomes virtual class.
+Being underused, it is decided to break compatibility and revert
+to concrete class name instead.
+
+|         Version         |       Class name        |
+| ----------------------- | ----------------------- |
+| `2023.02.11` or earlier | `SmartStr`              |
+| Afterwards              | `_ElementUnicodeResult` |
+
 ## Type specialization
 
 This is new behavior since March 2023. Because `getparent()` method
-needs to known original element type, `SmartStr` is modified as a
+needs to known original element type, smart string is modified as a
 `Generic` class, containing the element type as subscript,
-such as `SmartStr[_Element]`.
-(For `2023.02.11` version it's just plain `SmartStr`)
+as in `_ElementUnicodeResult[_Element]`.
 
-To help migitating incompatibility between non-subscripted and
-subscripted type, [PEP 696](https://peps.python.org/pep-696) is
-utilized to set default element type to `lxml.etree._Element`.
-This feature is not implemented in `mypy` as of writing (version `1.0.1`),
-so only pyright users can enjoy backward compatibility.
+|         Version         |               Usage               |
+| ----------------------- | --------------------------------- |
+| `2023.02.11` or earlier | `SmartStr`                        |
+| Afterwards              | `_ElementUnicodeResult[_Element]` |
+
+To help in easier usage, [PEP 696](https://peps.python.org/pep-696) is
+utilized to set default element type to `lxml.etree._Element`,
+in case the subscript is not specified
+This feature is not implemented in `mypy` as of writing (version 1.0.1),
+so only `pyright` users can enjoy the shorthand:
+
+| Type checker |               Usage               |        Description         |
+| ------------ | --------------------------------- | -------------------------- |
+| `mypy`       | `_ElementUnicodeResult[_Element]` |                            |
+| `pyright`    | `_ElementUnicodeResult`           | `[_Element]` is implied    |
+| `pyright`    | `_ElementUnicodeResult[_Element]` | Explicit usage is fine too |
+
+## Examples
 
 ### XPath selection result
 
