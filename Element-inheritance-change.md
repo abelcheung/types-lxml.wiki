@@ -5,6 +5,13 @@ _(This document is still a WIP)_
 Since `types-lxml` release (_TBD_), some incompatible change of `lxml Element` inheritance is introduced,
 primarily intended to simplify type checking usage.
 
+## TL;DR
+
+1. `lxml.html.HtmlMixin` methods and properties are merged into `HtmlElement`.
+2. `HtmlComment` and `HtmlEntity` used to be a subclass of `HtmlMixin`; now
+   they inherit from `HtmlElement` instead. _(They are marked in pink, see diagrams below)_
+3. `HtmlProcessingInstruction` is completely removed.
+
 ## Rationale
 
 One of the biggest surprise for annotation is that, though `_Comment`, `_PI` and `_Entity`
@@ -26,13 +33,7 @@ label element).
 
 ## Inheritance in stub
 
-This illustrates how inheritance is changed in `types-lxml` stub. 
-Note the following changes when compared with above diagram:
-
-1. `lxml.html.HtmlMixin` methods and properties are merged into `HtmlElement`.
-2. `HtmlComment` and `HtmlEntity` used to be a subclass of `HtmlMixin`; now
-   they inherit from `HtmlElement` instead. _(They are marked in pink)_
-3. `HtmlProcessingInstruction` is completely removed.
+Following diagram illustrates how inheritance is changed in `types-lxml` stub.
 
 ![Diagram showing inheritance of lxml Element in types-lxml stub](https://user-images.githubusercontent.com/83110/220820761-fec638e5-2daa-4622-92ea-f4d3ef03da06.png)
 
