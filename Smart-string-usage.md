@@ -18,6 +18,18 @@ The actual class is named
 represents some other concrete classes, we can forget them as far as
 type checking is concerned.
 
+## Important notes
+
+Historically the class is named `SmartStr` in annotation package,
+which is more user friendly but need to be imported manually for typing.
+Being underused, it is decided to break compatibility and revert
+to concrete class name instead.
+
+|         Version         |       Class name        |
+| ----------------------- | ----------------------- |
+| `2023.02.11` or earlier | `SmartStr`              |
+| Afterwards              | `_ElementUnicodeResult` |
+
 ## How to use
 
 There are 2 occasions where this class is primarily useful. See
@@ -34,19 +46,6 @@ Users are therefore expected to narrow down XPath selection
 result themselves. First example code below shows how to handle
 smart strings in selection result.
 
-
-## Class rename
-
-Historically the class is named `SmartStr` in annotation package,
-which is more user friendly but becomes virtual class.
-Being underused, it is decided to break compatibility and revert
-to concrete class name instead.
-
-|         Version         |       Class name        |
-| ----------------------- | ----------------------- |
-| `2023.02.11` or earlier | `SmartStr`              |
-| Afterwards              | `_ElementUnicodeResult` |
-
 ## Type specialization
 
 This is new behavior since March 2023. Because `getparent()` method
@@ -62,7 +61,7 @@ as in `_ElementUnicodeResult[_Element]`.
 To help in easier usage, [PEP 696](https://peps.python.org/pep-696) is
 utilized to set default element type to `lxml.etree._Element`,
 in case the subscript is not specified
-This feature is not implemented in `mypy` as of writing (version 1.0.1),
+This feature is not implemented in `mypy` as of writing (version 1.1.1),
 so only `pyright` users can enjoy the shorthand:
 
 | Type checker |               Usage               |        Description         |
@@ -79,11 +78,11 @@ so only `pyright` users can enjoy the shorthand:
 from lxml import etree
 
 # For pyright
-def is_smart_str(s: str) -> TypeGuard[etree.SmartStr]:
+def is_smart_str(s: str) -> TypeGuard[etree._ElementUnicodeResult]:
     return hasattr(s, 'getparent')
 
 # For mypy
-def is_smart_str(s: str) -> TypeGuard[etree.SmartStr[etree._Element]]:
+def is_smart_str(s: str) -> TypeGuard[etree._ElementUnicodeResult[etree._Element]]:
     return hasattr(s, 'getparent')
 
 tree = etree.parse(<...some html file...>)
@@ -91,8 +90,9 @@ expr = '//div/span/text()'
 
 for result in tree.xpath(expr):
     if is_smart_str(result):
-        # At this point, result is identified as SmartStr[_Element],
-        # and parent is Optional[_Element]
+        # At this point,
+        # result -> _ElementUnicodeResult[_Element],
+        # parent -> Optional[_Element]
         parent = result.getparent()
         if parent is not None:
             print(parent.tag)  # 'span'
@@ -105,7 +105,7 @@ from lxml import html
 
 tree = html.parse('index.html')  # _ElementTree[HtmlElement]
 form = tree.getroot().forms[0]  # FormElement
-form_content = form.text_content()  # SmartStr[FormElement]
+form_content = form.text_content()  # _ElementUnicodeResult[FormElement]
 # parent is identified as Optional[FormElement] during type
 # check; but in runtime it should be None
 parent = form_content.getparent()
