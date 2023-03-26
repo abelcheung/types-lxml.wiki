@@ -18,17 +18,29 @@ The actual class is named
 represents some other concrete classes, we can forget them as far as
 type checking is concerned.
 
-## Important notes
+## Important notice
 
-Historically the class is named `SmartStr` in annotation package,
-which is more user friendly but need to be imported manually for typing.
-Being underused, it is decided to break compatibility and revert
-to concrete class name instead.
+Following are breaking changes since `2023.2.11`.
 
-|         Version         |       Class name        |
-| ----------------------- | ----------------------- |
-| `2023.02.11` or earlier | `SmartStr`              |
-| Afterwards              | `_ElementUnicodeResult` |
+### Class rename
+
+Historically the class is named `SmartStr` in annotation
+package, which is more user friendly but need to be
+imported manually for typing. Being underused, it is
+decided to break compatibility and revert to concrete
+class name (`_ElementUnicodeResult`) instead.
+
+### Class specialization
+
+Because `getparent()` method needs to known original
+element type, smart string is modified as a `Generic` class,
+containing the element type as subscript, as in
+`_ElementUnicodeResult[_Element]`.
+
+|         Version         |               Usage               |
+| ----------------------- | --------------------------------- |
+| `2023.02.11` or earlier | `SmartStr`                        |
+| Afterwards              | `_ElementUnicodeResult[_Element]` |
 
 ## How to use
 
@@ -46,49 +58,20 @@ Users are therefore expected to narrow down XPath selection
 result themselves. First example code below shows how to handle
 smart strings in selection result.
 
-## Type specialization
-
-This is new behavior since March 2023. Because `getparent()` method
-needs to known original element type, smart string is modified as a
-`Generic` class, containing the element type as subscript,
-as in `_ElementUnicodeResult[_Element]`.
-
-|         Version         |               Usage               |
-| ----------------------- | --------------------------------- |
-| `2023.02.11` or earlier | `SmartStr`                        |
-| Afterwards              | `_ElementUnicodeResult[_Element]` |
-
-To help in easier usage, [PEP 696](https://peps.python.org/pep-696) is
-utilized to set default element type to `lxml.etree._Element`,
-in case the subscript is not specified
-This feature is not implemented in `mypy` as of writing (version 1.1.1),
-so only `pyright` users can enjoy the shorthand:
-
-| Type checker |               Usage               |        Description         |
-| ------------ | --------------------------------- | -------------------------- |
-| `mypy`       | `_ElementUnicodeResult[_Element]` |                            |
-| `pyright`    | `_ElementUnicodeResult`           | `[_Element]` is implied    |
-| `pyright`    | `_ElementUnicodeResult[_Element]` | Explicit usage is fine too |
-
 ## Examples
 
 ### XPath selection result
 
 ```python
 from lxml import etree
+from typing import TypeGuard  # (or from typing_extensions)
 
-# For pyright
-def is_smart_str(s: str) -> TypeGuard[etree._ElementUnicodeResult]:
-    return hasattr(s, 'getparent')
-
-# For mypy
 def is_smart_str(s: str) -> TypeGuard[etree._ElementUnicodeResult[etree._Element]]:
     return hasattr(s, 'getparent')
 
 tree = etree.parse(<...some html file...>)
-expr = '//div/span/text()'
 
-for result in tree.xpath(expr):
+for result in tree.xpath('//div/span/text()'):
     if is_smart_str(result):
         # At this point,
         # result -> _ElementUnicodeResult[_Element],
@@ -107,5 +90,5 @@ tree = html.parse('index.html')  # _ElementTree[HtmlElement]
 form = tree.getroot().forms[0]  # FormElement
 form_content = form.text_content()  # _ElementUnicodeResult[FormElement]
 # parent is identified as Optional[FormElement] during type
-# check; but in runtime it should be None
+# check; but in runtime it is always None due to implementation detail
 parent = form_content.getparent()
