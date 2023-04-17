@@ -97,3 +97,34 @@ Here are the classes making use of subscripts in annotation:
 | `lxml.etree._IDDict` | Dictionary-like class that contains mapping of `XML:ID` attribute name to corresponding element. The subscript indicates type of element. |
 | `lxml.etree._ElementUnicodeResult` | One of the possible output (string) when evaluating XPath expressions, as described in [official document](https://lxml.de/xpathxslt.html#xpath-return-values). This string subclass contains `.getparent()` method, allowing to access the original element that produced the string. |
 | `lxml.etree.ParserTarget` | (Temporarily abandoned in `types-lxml`) [Custom parser target support](https://lxml.de/parsing.html#events-with-custom-targets) |
+
+## Caveat
+
+### Not all parsers use subscripts
+
+Above table mentions `lxml.etree.XMLParser` and `lxml.etree.HTMLParser` do use subscript to denote type of element it is supposed to produce. But that doesn't necessarily apply to all subclasses. Parsers in `lxml.html` submodule
+(`html.HTMLParser` and `html.XHTMLParser`) have no subscripts.
+
+`html` submodule parsers are designed to always produce `lxml.html.HtmlElement`
+and friends. This production can be changed with `.set_element_class_lookup()`
+method; but such change degenerates the parser into common XML parser, and
+usage of `html` submodule parsers becomes moot.
+
+### No automatic change of subscript
+
+As mentioned before, `parser.set_element_class_lookup()` method allows producing
+different kind of element. This is actually done in, say, `ObjectifiedElement`
+parser. But due to limitation of python typing feature, annotation can't be
+changed automatically to reflect such situation. It has to be manually modified:
+
+```python
+from typing import TYPE_CHECKING, cast
+from lxml.etree import XMLParser
+from lxml.objectify import ObjectifiedElement, ObjectifyElementClassLookup
+
+p = XMLParser()  # type is XMLParser[_Element]
+if TYPE_CHECKING:
+    p = cast('XMLParser[ObjectifiedElement]', p)
+else:
+    p.set_element_class_lookup(ObjectifyElementClassLookup())
+```
