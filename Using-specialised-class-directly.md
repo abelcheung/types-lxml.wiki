@@ -82,28 +82,32 @@ type checkers can still understand.
 
 ### 2. Use `from __future__ import annotations`
 
-This is established in ([PEP 563 &mdash; Postponed Evaluation of Annotations](https://peps.python.org/pep-0563/)). It is effectively the same as automatically applying method (1) to all annotations in the same file.
+This is established in ([PEP 563 &mdash; Postponed Evaluation of Annotations](https://peps.python.org/pep-0563/)).
+It is effectively the same as automatically applying method (1)
+to all annotations in the same file.
 
 ## Scope of subscript usage
 
 Here are the classes making use of subscripts in annotation:
 
-| Class | Description |
-| --- | --- |
-| `lxml.etree._ElementTree` | As described above. Its subscript denotes the type of element contained in ElementTree. |
-| `lxml.etree.XMLParser`, `lxml.etree.HTMLParser` | Document / content parsers. They  are the main factor deciding which kind of elements are produced. More on it in next document section. |
-| `lxml.builder.ElementMaker` | Element factory function. Similar to parsers, the subscript denotes what kind of elements would be produced. |
-| `lxml.sax.ElementTreeContentHandler` | lxml adapter for official python sax event handler. Its subscript denotes the kind of Element Tree that would be produced in `.etree` property. |
-| `lxml.etree._IDDict` | Dictionary-like class that contains mapping of `XML:ID` attribute name to corresponding element. The subscript indicates type of element. |
-| `lxml.etree._ElementUnicodeResult` | One of the possible output (string) when evaluating XPath expressions, as described in [official document](https://lxml.de/xpathxslt.html#xpath-return-values). This string subclass contains `.getparent()` method, allowing to access the original element that produced the string. |
-| `lxml.etree.ParserTarget` | (Temporarily abandoned in `types-lxml`) [Custom parser target support](https://lxml.de/parsing.html#events-with-custom-targets) |
+|                      Class                      |                                                                                                                                                                Description                                                                                                                                                                |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lxml.etree._ElementTree`                       | As described above. Its subscript denotes the type of element contained in ElementTree &mdash; more specifically, the root node of ElementTree.                                                                                                                                                                                           |
+| `lxml.etree.XMLParser`, `lxml.etree.HTMLParser` | Document / content parsers. They are the main factor deciding which kind of elements are produced. More on it in next document section.                                                                                                                                                                                                   |
+| `lxml.builder.ElementMaker`                     | Element factory function. Similar to parsers, the subscript denotes what kind of elements would be produced.                                                                                                                                                                                                                              |
+| `lxml.sax.ElementTreeContentHandler`            | lxml adapter for official python sax event handler. Its subscript denotes the kind of Element Tree that would be produced in `.etree` property.                                                                                                                                                                                           |
+| `lxml.etree._IDDict`                            | Dictionary-like class that contains mapping of `XML:ID` attribute name to corresponding element. The subscript indicates type of element.                                                                                                                                                                                                 |
+| `lxml.etree._ElementUnicodeResult`              | One of the possible output (string) when evaluating XPath expressions, as described in [official document](https://lxml.de/xpathxslt.html#xpath-return-values). This string subclass contains `.getparent()` method, allowing to access the original element that produced the string. Its subscript represents type of original element. |
+| `lxml.etree.ParserTarget`                       | (Temporarily abandoned in `types-lxml`) [Custom parser target support](https://lxml.de/parsing.html#events-with-custom-targets)                                                                                                                                                                                                           |
 
 ## Caveat
 
 ### Not all parsers use subscripts
 
-Above table mentions `lxml.etree.XMLParser` and `lxml.etree.HTMLParser` do use subscript to denote type of element it is supposed to produce. But that doesn't necessarily apply to all subclasses. Parsers in `lxml.html` submodule
-(`html.HTMLParser` and `html.XHTMLParser`) have no subscripts.
+Above table mentions `lxml.etree.XMLParser` and `lxml.etree.HTMLParser`
+do use subscript to denote type of element it is supposed to produce.
+But that doesn't necessarily apply to all subclasses. Parsers in `lxml.html`
+submodule (`html.HTMLParser` and `html.XHTMLParser`) have no subscripts.
 
 `html` submodule parsers are designed to always produce `lxml.html.HtmlElement`
 and friends. This production can be changed with `.set_element_class_lookup()`
