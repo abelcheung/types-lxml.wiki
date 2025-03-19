@@ -11,7 +11,7 @@ to simplify type checking usage.
 2. `HtmlComment` and `HtmlEntity` used to be a subclass of
    `HtmlMixin`; now they inherit from `HtmlElement` instead.
    _(Marked in pink, see 2<sup>nd</sup> diagram below)_
-3. `HtmlProcessingInstruction` is completely removed.
+3. ~~`HtmlProcessingInstruction` is completely removed.~~ It is restored since `2024.02.09` version [upon user request](https://github.com/abelcheung/types-lxml/issues/28)
 
 ## Rationale
 
