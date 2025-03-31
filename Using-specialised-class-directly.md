@@ -132,3 +132,28 @@ if TYPE_CHECKING:
 else:
     p.set_element_class_lookup(ObjectifyElementClassLookup())
 ```
+
+Here is another example demonstrating how to create
+`lxml.html.HTMLParser` manually from `lxml.etree.HTMLParser`.
+`html.HTMLParser` is really created this way, we only show
+how type annotation fits in this scenario:
+
+```python
+from typing import TYPE_CHECKING, cast
+from lxml.etree import HTMLParser, fromstring
+from lxml.html import HtmlElement, HtmlElementClassLookup
+
+parser = HTMLParser()
+reveal_type(parser)  # HTMLParser[_Element]
+result = fromstring(data, parser=parser)
+reveal_type(result)  # _Element
+
+if TYPE_CHECKING:
+    # check specialization as understood by type checker
+    parser = cast('HTMLParser[HtmlElement]', parser)
+else:
+    parser.set_element_class_lookup(HtmlElementClassLookup())
+        
+result = fromstring(data, parser=parser)
+reveal_type(result)  # now becomes HtmlElement
+```
