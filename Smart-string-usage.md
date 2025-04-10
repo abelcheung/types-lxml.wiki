@@ -63,13 +63,13 @@ smart strings in selection result.
 ### XPath selection result
 
 ```python
-from lxml import etree
-from typing import TypeGuard  # (or from typing_extensions)
+from lxml.etree import parse, _ElementUnicodeResult, _Element
+from typing import TypeIs  # (or from typing_extensions)
 
-def is_smart_str(s: str) -> TypeGuard[etree._ElementUnicodeResult[etree._Element]]:
+def is_smart_str(s: str) -> TypeIs[_ElementUnicodeResult[_Element]]:
     return hasattr(s, 'getparent')
 
-tree = etree.parse(<...some html file...>)
+tree = parse(<...some html file...>)
 
 for result in tree.xpath('//div/span/text()'):
     if is_smart_str(result):
@@ -80,15 +80,3 @@ for result in tree.xpath('//div/span/text()'):
         if parent is not None:
             print(parent.tag)  # 'span'
 ```
-
-### From HtmlElement
-
-```python
-from lxml import html
-
-tree = html.parse('index.html')  # _ElementTree[HtmlElement]
-form = tree.getroot().forms[0]  # FormElement
-form_content = form.text_content()  # _ElementUnicodeResult[FormElement]
-# parent is identified as Optional[FormElement] during type
-# check; but in runtime it is always None due to implementation detail
-parent = form_content.getparent()
