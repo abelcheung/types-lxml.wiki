@@ -15,7 +15,9 @@ else:
         __class_getitem__ = classmethod(GenericAlias)
 ```
 
-After including above code, it is possible to inherit `ParserTarget` in your custom target. Here is a superfluous example target that calculates input content length:
+## Example
+
+After including above boilerplate code, it is possible to inherit `ParserTarget` in your custom target. Here is a superfluous example target that calculates input content length:
 
 ```python
 class MyTarget(ParserTarget[int]):
@@ -28,3 +30,38 @@ class MyTarget(ParserTarget[int]):
     def close(self) -> int:
         return self._len
 ```
+
+To use your target in standard XML parsing routines (with `etree.XML()` as example):
+
+```python
+parser = XMLParser(target=MyTarget())
+reveal_type(parser)  # reveal_type result below
+```
+
+|         `Pyright`         |  `Runtime`  |
+| ------------------------- | ----------- |
+| `CustomParserTarget[int]` | `XMLParser` |
+
+```python
+with open('yourfile.xml', mode='rb') as f:
+    result = XML(f.read(), parser)
+reveal_type(result)
+```
+
+| `Pyright` | `Runtime` |
+| --------- | --------- |
+| `int`     | `int`     |
+
+Alternatively here is how to use it in [feed parser interface](https://lxml.de/parsing.html#the-feed-parser-interface):
+
+```python
+parser = XMLParser(target=MyTarget())
+with open('yourfile.xml', mode='rb') as f:
+    parser.feed(f.read())
+result = parser.close()
+reveal_type(result)
+```
+
+| `Pyright` | `Runtime` |
+| --------- | --------- |
+| `int`     | `int`     |
