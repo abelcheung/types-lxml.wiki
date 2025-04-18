@@ -65,3 +65,39 @@ reveal_type(result)
 | `Pyright` | `Runtime` |
 | --------- | --------- |
 | `int`     | `int`     |
+
+## Target method signatures
+
+Out of all methods, only `.close()` is mandatory. As an extreme case, an object
+with noop `.close()` method is a valid null parser target doing nothing.
+In general, mark the type of return value in both `ParserTarget` subscript and
+`.close()` signature. Say if the target object should return a floating point:
+
+```python
+class MyTarget(ParserTarget[float])
+    def close(self) -> float:
+        ...
+```
+
+Here are fully annotated target methods which are documented in lxml website:
+
+```python
+def start(self, tag: str, attrib: dict[str, str]) -> None: ...
+def comment(self, text: str) -> None: ...
+def data(self, data: str) -> None: ...
+def end(self, tag: str) -> None: ...
+```
+
+Methods below are from undocumented SAX events but usable nonetheless:
+
+```python
+def pi(self, target: str, data: str) -> None: ...
+def start_ns(self, prefix: str, uri: str) -> None: ...
+def end_ns(self, prefix: str) -> None: ...
+def doctype(
+    self,
+    root_tag: str | None,
+    public_id: str | None,
+    system_id: str | None,
+) -> None: ...
+```
